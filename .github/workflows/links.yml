@@ -1,0 +1,40 @@
+name: Links
+on:
+  workflow_dispatch:
+    inputs:
+      write:
+        description: Open or update the pull request (off shows a preview only)
+        type: boolean
+        default: false
+permissions: {}
+concurrency: provenfix
+jobs:
+  preview:
+    if: ${{ !inputs.write }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: JuanFKurucz/provenfix@7bf11472a9799e597589680b1524d0df703b6db2
+        with:
+          path: docs
+          dry-run: "true"
+  pull-request:
+    if: ${{ inputs.write && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: JuanFKurucz/provenfix@7bf11472a9799e597589680b1524d0df703b6db2
+        with:
+          path: docs
+          dry-run: "false"
